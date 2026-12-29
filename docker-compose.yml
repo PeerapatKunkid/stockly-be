@@ -1,0 +1,28 @@
+# รัน PostgreSQL ใน Docker (ไม่ต้องลงโปรแกรมในเครื่อง)
+#   เปิด:  docker compose up -d
+#   ปิด:   docker compose down          (ข้อมูลยังอยู่)
+#   ล้าง:  docker compose down -v       (ลบข้อมูลทิ้งหมด เริ่มใหม่)
+# name = ชื่อโปรเจกต์ของ compose (ใช้ตั้งชื่อ volume -> stockly_db-data)
+# ตั้งไว้ตรงนี้ ชื่อจะไม่เปลี่ยนตามชื่อโฟลเดอร์ (ถ้าไม่ตั้ง compose จะเอาชื่อโฟลเดอร์มาใช้)
+name: stockly
+
+services:
+  db:
+    image: postgres:17
+    container_name: stockly-db
+    environment:
+      POSTGRES_USER: stockly
+      POSTGRES_PASSWORD: stockly
+      POSTGRES_DB: stockly
+    ports:
+      - "5432:5432" # เครื่องเรา:container
+    volumes:
+      - db-data:/var/lib/postgresql/data # เก็บข้อมูลไว้นอก container ปิดแล้วไม่หาย
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U stockly -d stockly"]
+      interval: 2s
+      timeout: 3s
+      retries: 15
+
+volumes:
+  db-data:
