@@ -1,124 +1,124 @@
 # Stockly — Backend
 
-REST API ของ **Stockly** ระบบจัดการสต็อกสินค้าแบบหลายคลัง เขียนด้วย Go และ PostgreSQL
+REST API for **Stockly**, a multi-warehouse inventory management app, built with Go and PostgreSQL.
 
-> 🎓 **โปรเจกต์ backend ตัวแรกของผม**
-> ปกติทำงานเป็น frontend developer และกำลังเรียน backend อยู่ โปรเจกต์นี้จึงใช้ `net/http` และเขียน SQL เองแทนการใช้ framework หรือ ORM เพื่อให้เห็นว่าข้างใต้ทำงานอย่างไร ในโค้ดมี comment ภาษาไทยอธิบายไว้เยอะ เพราะเขียนเป็นโน้ตการเรียนไปด้วย ถ้ามีคำแนะนำ เปิด issue ไว้ได้เลยครับ
+> 🎓 **This is my first backend project.**
+> I work as a frontend developer and I'm currently learning backend development. I used `net/http` and hand-written SQL instead of a framework or ORM to see how things work underneath. The code has a lot of comments in Thai because they double as my study notes. Suggestions are welcome, so feel free to open an issue.
 
-หน้าเว็บอยู่ที่ [stockly-fe](https://github.com/PeerapatKunkid/stockly-fe)
+The web app lives in [stockly-fe](https://github.com/PeerapatKunkid/stockly-fe).
 
-## ทำอะไรได้บ้าง
+## Features
 
-- **หลายคลังต่อผู้ใช้** แต่ละคลังผูกกับเขตในกรุงเทพฯ และเห็นเฉพาะคลังของตัวเอง
-- **สินค้า** เพิ่ม ลบ แก้ไข มี SKU หมวดหมู่ และจุดสั่งซื้อของแต่ละชิ้น
-- **รับเข้า เบิกออก และโอนย้ายระหว่างคลัง** ทุกครั้งที่ยอดเปลี่ยนจะถูกบันทึกลงประวัติ
-- **แดชบอร์ด** สรุปยอด ความเคลื่อนไหวรายวัน และสินค้าที่เคลื่อนไหวเยอะ
-- **อัปโหลดรูปและโมเดล 3D** (`.glb`) ของสินค้า
-- **Export CSV** ทั้งรายการสินค้าและประวัติ
-- **ข้อกำหนดการใช้งานแบบมีเวอร์ชัน** ต้องยอมรับก่อนจึงใช้ API ข้อมูลคลังได้
+- **Multiple warehouses per user**, each tied to a Bangkok district and visible only to its owner
+- **Items** with a SKU, a category and a reorder point for each one
+- **Stock in, stock out and transfers between warehouses**, with every quantity change recorded in the history
+- **Dashboard** with totals, daily stock flow and the most active items
+- **Image and 3D model uploads** (`.glb`) for items
+- **CSV export** for items and stock history
+- **Versioned terms of use** that must be accepted before the warehouse API can be used
 
 ## Stack
 
-| ส่วน | ที่ใช้ |
+| Part | Technology |
 | --- | --- |
-| ภาษา | Go 1.27 |
-| HTTP / router | `net/http` (standard library) |
-| Database | PostgreSQL 17 (รันด้วย Docker Compose) |
-| Database driver | [pgx v5](https://github.com/jackc/pgx) + connection pool |
-| Auth | JWT ([golang-jwt](https://github.com/golang-jwt/jwt)) + refresh token ใน httpOnly cookie |
+| Language | Go 1.27 |
+| HTTP / routing | `net/http` (standard library) |
+| Database | PostgreSQL 17 (via Docker Compose) |
+| Database driver | [pgx v5](https://github.com/jackc/pgx) with a connection pool |
+| Auth | JWT ([golang-jwt](https://github.com/golang-jwt/jwt)) and a refresh token in an httpOnly cookie |
 | Password hashing | bcrypt (`golang.org/x/crypto`) |
 
-## เริ่มใช้งาน
+## Getting started
 
-ต้องมี [Go](https://go.dev/dl/) 1.27.4 ขึ้นไป และ [Docker](https://www.docker.com/)
+You need [Go](https://go.dev/dl/) 1.27.4 or later and [Docker](https://www.docker.com/).
 
 ```bash
 git clone https://github.com/PeerapatKunkid/stockly-be.git
 cd stockly-be
 
-docker compose up -d --wait   # เปิด PostgreSQL และรอจนพร้อม
-go run .                      # เปิด API ที่ http://localhost:8080
+docker compose up -d --wait   # start PostgreSQL and wait until it is ready
+go run .                      # start the API at http://localhost:8080
 ```
 
-ตอนเปิดครั้งแรก server จะสร้างตารางและใส่ข้อมูลตัวอย่างให้เอง เข้าใช้ด้วยบัญชี demo `admin` / `admin123`
+On first run, the server creates the tables and adds sample data. Sign in with the demo account `admin` / `admin123`.
 
 ### Environment variables
 
-ทุกตัวมีค่าเริ่มต้นสำหรับ dev จึงรันได้โดยไม่ต้องตั้งค่า โปรแกรมไม่ได้อ่านไฟล์ `.env` ต้องตั้งผ่าน environment โดยตรง
+Every variable has a development default, so no setup is needed to run locally. The app does not read `.env` files; set variables in the environment directly.
 
-| ชื่อ | ค่าเริ่มต้น | ใช้ทำอะไร |
+| Name | Default | Purpose |
 | --- | --- | --- |
-| `DATABASE_URL` | `postgres://stockly:stockly@localhost:5432/stockly?sslmode=disable` | ที่อยู่ database |
-| `JWT_SECRET` | `dev-secret-change-me` | ใช้เซ็น JWT |
-| `PORT` | `8080` | port ของ API |
-| `UPLOAD_DIR` | `uploads` | โฟลเดอร์เก็บไฟล์ที่อัปโหลด |
+| `DATABASE_URL` | `postgres://stockly:stockly@localhost:5432/stockly?sslmode=disable` | Database connection string |
+| `JWT_SECRET` | `dev-secret-change-me` | Signs the JWTs |
+| `PORT` | `8080` | API port |
+| `UPLOAD_DIR` | `uploads` | Folder for uploaded files |
 
-> ⚠️ ค่าเริ่มต้นทั้งหมดมีไว้สำหรับ dev เท่านั้น ถ้าจะเปิดให้คนอื่นใช้ ต้องเปลี่ยน `JWT_SECRET` และรหัส database, เอาบัญชี demo ออก และตั้ง cookie เป็น `Secure`
+> ⚠️ The defaults are for development only. Before exposing the app to anyone else, change `JWT_SECRET` and the database password, remove the demo account, and mark the cookie as `Secure`.
 
 ## API
 
-| Method | Path | ใช้ทำอะไร |
+| Method | Path | Purpose |
 | --- | --- | --- |
 | **Auth** | | |
-| POST | `/api/auth/login` | เข้าสู่ระบบ |
-| POST | `/api/auth/refresh` | ขอ access token ใหม่ |
-| POST | `/api/auth/logout` | ออกจากระบบ |
-| GET | `/api/auth/me` 🔒 | ข้อมูลผู้ใช้ปัจจุบัน |
-| GET | `/api/terms` 🔒 | ข้อกำหนดการใช้งาน |
-| POST | `/api/auth/accept-terms` 🔒 | ยอมรับข้อกำหนด |
-| **คลัง** | | |
-| GET, POST | `/api/warehouses` 🔒📄 | ดูทั้งหมด / สร้าง |
-| PATCH, DELETE | `/api/warehouses/{id}` 🔒📄 | แก้ไข / ลบ |
-| GET | `/api/dashboard?warehouseId=` 🔒📄 | ตัวเลขสรุปของคลัง |
-| **สินค้า** | | |
-| GET | `/api/items?warehouseId=` 🔒📄 | สินค้าในคลัง |
-| GET | `/api/items/low-stock?warehouseId=` 🔒📄 | สินค้าที่ถึงจุดสั่งซื้อ |
-| GET | `/api/items/export?warehouseId=` 🔒📄 | ดาวน์โหลด CSV |
-| POST | `/api/items` 🔒📄 | เพิ่มสินค้า |
-| PATCH, DELETE | `/api/items/{id}` 🔒📄 | แก้ไข / ลบ |
-| POST, DELETE | `/api/items/{id}/image` 🔒📄 | รูปสินค้า (PNG, JPEG, WebP ไม่เกิน 5 MB) |
-| POST, DELETE | `/api/items/{id}/model` 🔒📄 | โมเดล 3D (`.glb` ไม่เกิน 25 MB) |
-| **ความเคลื่อนไหว** | | |
-| POST | `/api/items/{id}/movements` 🔒📄 | รับเข้า / เบิกออก |
-| POST | `/api/items/{id}/transfer` 🔒📄 | โอนไปอีกคลัง |
-| GET | `/api/movements?warehouseId=` 🔒📄 | ประวัติ (กรองด้วย `type`, `limit`) |
-| GET | `/api/movements/export?warehouseId=` 🔒📄 | ดาวน์โหลด CSV |
+| POST | `/api/auth/login` | Sign in |
+| POST | `/api/auth/refresh` | Get a new access token |
+| POST | `/api/auth/logout` | Sign out |
+| GET | `/api/auth/me` 🔒 | Current user |
+| GET | `/api/terms` 🔒 | Terms of use |
+| POST | `/api/auth/accept-terms` 🔒 | Accept the terms |
+| **Warehouses** | | |
+| GET, POST | `/api/warehouses` 🔒📄 | List / create |
+| PATCH, DELETE | `/api/warehouses/{id}` 🔒📄 | Update / delete |
+| GET | `/api/dashboard?warehouseId=` 🔒📄 | Warehouse summary |
+| **Items** | | |
+| GET | `/api/items?warehouseId=` 🔒📄 | Items in a warehouse |
+| GET | `/api/items/low-stock?warehouseId=` 🔒📄 | Items at or below their reorder point |
+| GET | `/api/items/export?warehouseId=` 🔒📄 | Download as CSV |
+| POST | `/api/items` 🔒📄 | Create an item |
+| PATCH, DELETE | `/api/items/{id}` 🔒📄 | Update / delete |
+| POST, DELETE | `/api/items/{id}/image` 🔒📄 | Item image (PNG, JPEG or WebP, up to 5 MB) |
+| POST, DELETE | `/api/items/{id}/model` 🔒📄 | 3D model (`.glb`, up to 25 MB) |
+| **Stock movements** | | |
+| POST | `/api/items/{id}/movements` 🔒📄 | Stock in / stock out |
+| POST | `/api/items/{id}/transfer` 🔒📄 | Transfer to another warehouse |
+| GET | `/api/movements?warehouseId=` 🔒📄 | History (filter with `type` and `limit`) |
+| GET | `/api/movements/export?warehouseId=` 🔒📄 | Download as CSV |
 
-🔒 ต้องส่ง `Authorization: Bearer <access token>` · 📄 ต้องยอมรับข้อกำหนดแล้ว
+🔒 Requires `Authorization: Bearer <access token>` · 📄 Requires accepted terms
 
-ไฟล์ที่อัปโหลดเปิดได้ที่ `/uploads/...` โดยไม่ต้อง login
+Uploaded files are served from `/uploads/...` without authentication.
 
-## สิ่งที่ได้เรียนรู้
+## What I learned
 
-- **Token 2 ใบ** access token อายุ 15 นาที คู่กับ refresh token อายุ 7 วันที่เปลี่ยนใบใหม่ทุกครั้งที่ใช้ ใน database เก็บเฉพาะ hash
-- **Authentication ไม่ใช่ authorization** login แล้วก็ยังต้องเช็คว่าเป็นเจ้าของข้อมูล ไม่อย่างนั้นแค่เปลี่ยน id ใน URL ก็เห็นของคนอื่นได้ (IDOR)
-- **Race condition** ถ้าสองคนเบิกพร้อมกัน ยอดต้องไม่ติดลบ จึงให้ database เช็คและลดยอดใน `UPDATE` คำสั่งเดียว
-- **Transaction** การโอนย้ายต้องลดต้นทาง เพิ่มปลายทาง และบันทึกประวัติให้สำเร็จทั้งหมด หรือไม่เกิดขึ้นเลย
-- **รับไฟล์จากผู้ใช้** จำกัดขนาด ตรวจชนิดจากเนื้อไฟล์จริง และตั้งชื่อไฟล์ใหม่เอง
+- **Two-token auth:** a 15-minute access token is paired with a 7-day refresh token that is replaced on every use. The database stores only its hash.
+- **Authentication is not authorization:** being signed in is not enough. Without an ownership check, changing an id in the URL would expose someone else's data (IDOR).
+- **Race conditions:** stock must not go negative when two people withdraw at once, so the database checks and updates the quantity in a single `UPDATE`.
+- **Transactions:** a transfer reduces the source, increases the destination and records the history. Either all of it succeeds or none of it does.
+- **Handling uploads:** limit the size, detect the type from the file's contents, and generate the filename on the server.
 
-## โครงสร้างไฟล์
+## Project structure
 
-ทุกไฟล์อยู่ใน `package main` แยกตามหน้าที่
+Everything is in `package main`, split by responsibility.
 
 ```
-main.go         จุดเริ่มต้นและ route ทั้งหมด
-db.go           เชื่อมต่อ database, สร้างตาราง, ข้อมูลตัวอย่าง
-schema.sql      โครงสร้างตาราง
+main.go         entry point and all routes
+db.go           database connection, table setup, sample data
+schema.sql      table definitions
 auth.go         login, refresh, logout, JWT
-middleware.go   log request และตรวจ token
-terms.go        ข้อกำหนดการใช้งาน
-warehouses.go   คลังสินค้าและการเช็คสิทธิ์
-districts.go    รายชื่อเขตในกรุงเทพฯ
-items.go        สินค้า
-movements.go    รับเข้า เบิกออก โอนย้าย และประวัติ
-dashboard.go    ตัวเลขสรุป
-export.go       CSV
-media.go        รูปและโมเดล 3D
-helpers.go      ตัวช่วยตอบ JSON
+middleware.go   request logging and token checks
+terms.go        terms of use
+warehouses.go   warehouses and ownership checks
+districts.go    list of Bangkok districts
+items.go        items
+movements.go    stock in, stock out, transfers and history
+dashboard.go    summary figures
+export.go       CSV export
+media.go        images and 3D models
+helpers.go      JSON response helpers
 ```
 
-## ที่ยังขาด
+## Not done yet
 
-- ยังไม่มี automated test
-- ยังไม่มีหน้าหรือ API สมัครสมาชิก มีแค่บัญชี demo
-- `schema.sql` รันซ้ำทุกครั้งที่เปิด server ยังไม่ได้ใช้ migration tool
+- No automated tests
+- No sign-up page or API, only the demo account
+- `schema.sql` runs on every server start instead of using a migration tool
